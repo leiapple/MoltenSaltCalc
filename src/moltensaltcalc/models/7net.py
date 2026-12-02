@@ -14,6 +14,10 @@ from moltensaltcalc.registry import register_model
                 "7net-omat",
                 "7net-l3i5",
                 "7net-0",
+                "7net-0_22may2024",
+                "7net-mf-0",
+                "7net-omni-i8",
+                "7net-omni-i12",
             ],
             "description": "Name of pretrained models or path to the checkpoint, deployed model or the model itself.",
             "default": "7net-omni",
@@ -35,7 +39,7 @@ from moltensaltcalc.registry import register_model
                 "qcml",
                 "pet_mad",
             ],
-            "description": "Task head used by the model (depend on the provided model file).",
+            "description": "Task head (modal) of a multi-modal model, case insensitive (depends on the model, e.g. omni, omni-i8, omni-i12: mpa, omat24, matpes_pbe, ...; mf-ompa: mpa, omat24). Use an empty string for models without modals (7net-0, 7net-l3i5, 7net-omat).",
             "default": "omat24",
         },
     },
@@ -46,7 +50,7 @@ def _build(params, device):
 
     calc = SevenNetCalculator(
         model=params.get("model_name", "7net-omni").lower(),
-        modal=params.get("model_task", "omat24").lower(),
+        modal=params.get("model_task", "omat24").lower() or None,
         device=device,
     )
 
