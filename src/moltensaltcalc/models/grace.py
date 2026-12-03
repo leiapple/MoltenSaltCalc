@@ -6,6 +6,11 @@ from moltensaltcalc.registry import register_model
 @register_model(
     "grace",
     metadata={
+        "model_name": {
+            "type": "str",
+            "description": "Name of any GRACE foundation model of the tensorpotential package (e.g. 'GRACE-2L-OAM', 'GRACE-FS-OMAT', 'GRACE-2L-SMAX-OMAT-large', 'GRACE-1L-OMAT-large-ft-E-fp64'), see tensorpotential.calculator.foundation_models.MODELS_NAME_LIST. If given, model_size, num_layers and model_task are ignored.",
+            "default": None,
+        },
         "model_size": {
             "type": "str",
             "choices": ["small", "medium", "large"],
@@ -32,6 +37,16 @@ def _build(params, device):
         GRACEModels,
         grace_fm,
     )
+
+    if params.get("model_name"):
+        name = params["model_name"]
+        # GRACEModels has an attribute per foundation model (GRACE_2L_OAM, ...); grace_fm also accepts the name itself
+        model = (
+            getattr(GRACEModels, name.upper().replace("-", "_"), None)
+            or getattr(GRACEModels, name.replace("-", "_"), None)
+            or name
+        )
+        return grace_fm(model, device=device)
 
     size = params.get("model_size", "small").lower()
     layers = params.get("num_layers", 1)

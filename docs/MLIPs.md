@@ -74,8 +74,8 @@ Pre-trained universal models from the [7net project](https://github.com/MDIL-SNU
 
 | Parameter | Type | Choices | Default | Description |
 |-|-|-|-|-|
-| `model_name` | `str` | `7net-omni`, `7net-mf-ompa`, `7net-omat24`, `7net-l3i5`, `7net-0` | `7net-omni` | Name of the pre-trained model. |
-| `model_task` | `str` | `mpa`, `omat24`, `matpes_pbe`, `matpes_r2scan`, `mp_r2scan`, `oc20`, `oc22`, `odac23`, `omol25_low`, `omol25_high`, `spice`, `qcml`, `pet_mad` | `omat24` | Task head used by the model. |
+| `model_name` | `str` | `7net-omni`, `7net-omni-i8`, `7net-omni-i12`, `7net-mf-ompa`, `7net-mf-0`, `7net-omat`, `7net-l3i5`, `7net-0`, `7net-0_22may2024` | `7net-omni` | Name of the pre-trained model. |
+| `model_task` | `str` | `mpa`, `omat24`, `matpes_pbe`, `matpes_r2scan`, `mp_r2scan`, `oc20`, `oc22`, `odac23`, `omol25_low`, `omol25_high`, `spice`, `qcml`, `pet_mad` | `omat24` | Task head (modal) of a multi-modal model; use an empty string for models without modals (`7net-0`, `7net-l3i5`, `7net-omat`). |
 
 ---
 
@@ -198,6 +198,7 @@ Foundation models from the [GRACE framework](https://github.com/ICAMS/grace-tens
 
 | Parameter | Type | Choices | Default | Description |
 |-|-|-|-|-|
+| `model_name` | `str` | any name of `tensorpotential.calculator.foundation_models.MODELS_NAME_LIST`, e.g. `GRACE-2L-OAM`, `GRACE-FS-OMAT`, `GRACE-2L-SMAX-OMAT-large`, `GRACE-1L-OMAT-large-ft-E` (also with the suffix `-fp64`) | `None` | Foundation model by its full name. If given, `model_size`, `num_layers` and `model_task` are ignored. |
 | `model_size` | `str` | `small`, `medium`, `large` | `small` | Size of the model. |
 | `num_layers` | `int` | `1`, `2` | `1` | Number of message-passing layers. |
 | `model_task` | `str` | `OAM`, `OMAT` | `OMAT` | Task the model is trained for. |
@@ -224,7 +225,7 @@ Foundation models from the [MACE framework](https://github.com/ACEsuit/mace). Pr
 
 | Parameter | Type | Choices | Default | Description |
 |-|-|-|-|-|
-| `model_path` | `str` | `...` | `https://github.com/ACEsuit/mace-foundations/releases/download/mace_omat_0/mace-omat-0-medium.model?raw=true` | Path or URL to a `.model` file. |
+| `model_path` | `str` | `...` | `https://github.com/ACEsuit/mace-foundations/releases/download/mace_omat_0/mace-omat-0-medium.model?raw=true` | Path or URL to a `.model` file, or the name of a MACE-POLAR model (`polar-1-s`, `polar-1-m`, `polar-1-l`; charge 0, spin multiplicity 1, and no field are set). |
 | `model_task` | `str` | `omat_pbe`, `omol`, `spice_wB97M`, `rgd1_b3lyp`, `oc20_usemppbe`, `matpes_r2scan` | `default` | Task head used by the model. |
 
 ### Notes
@@ -305,6 +306,7 @@ Pre-trained universal models from the [Orbitals](https://github.com/orbital-mate
 
 | Parameter | Type | Choices | Default | Description |
 |-|-|-|-|-|
+| `model_name` | `str` | any key of `orb_models.forcefield.pretrained.ORB_PRETRAINED_MODELS`, e.g. `orb-v3-conservative-inf-omat`, `orb-d3-v2`, `orb-v1`, `orb-v3-direct-omol`, `orbmol-v2` | `None` | Pre-trained model by its full name (also versions v1 and the molecular models). If given, all other parameters are ignored. |
 | `model_task` | `str` | `mpa`, `omat` | `omat` | Task the model is trained for. |
 | `max_neighbors` | `str` | `20`, `inf` | `20` | Maximum number of neighbors to consider for the model. |
 | `model_type` | `str` | `direct`, `conservative` | `conservative` | How inference of the forces is achieved. |
@@ -334,7 +336,7 @@ Pre-trained universal models from the [UPET project](https://github.com/lab-cosm
 | Parameter | Type | Choices | Default | Description |
 |-|-|-|-|-|
 | `model_task` | `str` | `omat`, `oam`, `mad`, `omatpes`, `omad`, `spice` | `omat` | Task the model is trained for. |
-| `model_size` | `str` | `xs`, `s`, `m`, `l`, `xl` | `s` | Size of the UPET model. |
+| `model_size` | `str` | `xs`, `s`, `m`, `l`, `xl` | `s` | Size of the UPET model. Available combinations: omat: xs, s, m, l, xl; oam: l, xl; mad: xs, s; omatpes: l; omad: xs, s, l; spice: s, l. |
 | `model_version` | `str` | `latest`, `v0.1.0`, `v0.2.0` | `latest` | Version of the pre-trained UPET model |
 | `checkpoint_path` | `str` | `...` | `None` | Path to a pre-trained UPET model checkpoint file, optional. |
 
