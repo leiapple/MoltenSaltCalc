@@ -48,5 +48,9 @@ def _build(params, device):
     model_name = params.get("model_name", "QET-PES-MatQ")
 
     pot = load_model(model_name)
+    if str(device).startswith(
+        "cuda"
+    ):  # matgl loads the potential on the CPU and ignores the device argument of the calculator
+        pot = pot.to("cuda")
 
     return PESCalculator(pot, use_voigt=True, stress_unit="eV/A3", device=device)

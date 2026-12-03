@@ -48,10 +48,14 @@ def _build(params, device):
     """Import and build the 7net MLIP."""
     from sevenn.calculator import SevenNetCalculator
 
-    calc = SevenNetCalculator(
-        model=params.get("model_name", "7net-omni").lower(),
-        modal=params.get("model_task", "omat24").lower() or None,
-        device=device,
-    )
-
-    return calc
+    model_name = params.get("model_name", "7net-omni").lower()
+    modal = params.get("model_task", "omat24") or None
+    # The modals of most models are lower case (omat24, mpa, ...), those of 7net-mf-0 are upper case (PBE, R2SCAN)
+    candidates = [None] if modal is None else list(dict.fromkeys([modal.lower(), modal, modal.upper()]))
+    for i, candidate in enumerate(candidates):
+        try:
+            return SevenNetCalculator(model=model_name, modal=candidate, device=device)
+        except ValueError as e:
+            if "unknown modal" not in str(e) or i == len(candidates) - 1:
+                raise
+    raise ValueError(f"No model found for model_name {model_name}, candidates {candidates}")

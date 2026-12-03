@@ -3,37 +3,6 @@
 from moltensaltcalc.registry import register_model
 
 
-class _PolarCalculator:
-    """MACE-POLAR models need the total charge, the spin multiplicity, and the external field in ``atoms.info``.
-
-    The wrapper sets neutral, non-spin-polarised defaults (charge 0, spin multiplicity 1, no field) before every calculation.
-    """
-
-    def __init__(self, calc):
-        """init"""
-        self._calc = calc
-
-    def __getattr__(self, name):
-        return getattr(self._calc, name)
-
-    @staticmethod
-    def _prepare(atoms):
-        """Prepare initial charge and spin"""
-        atoms.info.setdefault("charge", 0)
-        atoms.info.setdefault("spin", 1)
-        atoms.info.setdefault("external_field", [0.0, 0.0, 0.0])
-
-    def calculate(self, atoms=None, properties=None, system_changes=None):
-        """Update charge and spin"""
-        self._prepare(atoms)
-        return self._calc.calculate(atoms, properties, system_changes)
-
-    def get_property(self, name, atoms=None, allow_calculation=True):
-        """Return the selected property"""
-        self._prepare(atoms)
-        return self._calc.get_property(name, atoms, allow_calculation)
-
-
 @register_model(
     "mace",
     metadata={
@@ -67,7 +36,11 @@ def _build(params, device):
     if model_path.lower().startswith("polar-"):  # MACE-POLAR-1 S / M / L
         from mace.calculators import mace_polar
 
-        return _PolarCalculator(mace_polar(model=model_path.lower(), device=device))
+        from moltensaltcalc.models._info_defaults import InfoDefaultsCalculator
+
+        # MACE-POLAR needs the total charge, the spin multiplicity, and the external field: neutral, no spin, no field
+        calc = mace_polar(model=model_path.lower(), device=device)
+        return InfoDefaultsCalculator(calc, {"charge": 0, "spin": 1, "external_field": [0.0, 0.0, 0.0]})
 
     return mace_mp(
         model=params.get(

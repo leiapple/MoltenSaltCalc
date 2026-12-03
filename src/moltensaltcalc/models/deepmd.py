@@ -25,6 +25,11 @@ AVAILABLE_MODELS_FIGSHARE = {"DPA-4.0.1-Pro-MPtrj": "65469204"}
             "description": f"A string specifier ({AVAILABLE_MODELS_HF.keys()}), which leads to model download from huggingface/figshare or a path to a local checkpoint (.pt) file.",
             "default": "DPA-3.3-1M",
         },
+        "model_charge_spin": {
+            "type": "str",
+            "description": "Total charge and spin multiplicity as 'charge,spin' (e.g. '0,1') for models with a charge / spin embedding such as DPA3-Omol-Large. Optional.",
+            "default": None,
+        },
         "model_task": {
             "type": "str",
             "choices": [
@@ -82,5 +87,16 @@ def _build(params, device):
     model_path = ensure_model_extension(model_path)
 
     calc = DPCalculator(model_path, head=model_task, device=device)
+
+    charge_spin = params.get(
+        "model_charge_spin"
+    )  # models with a charge / spin embedding (e.g. DPA3-Omol-Large): [charge, spin multiplicity]
+    if charge_spin is not None:
+        import numpy as np
+
+        from moltensaltcalc.models._info_defaults import InfoDefaultsCalculator
+
+        values = [float(x) for x in (charge_spin.split(",") if isinstance(charge_spin, str) else charge_spin)]
+        calc = InfoDefaultsCalculator(calc, {"charge_spin": np.array(values)})
 
     return calc

@@ -55,8 +55,20 @@ def _build(params, device):
         )
         if builder is None:
             raise ValueError(f"Unsupported ORB model '{name}'. Available: {sorted(pretrained.ORB_PRETRAINED_MODELS)}")
-        orbff, atoms_adapter = builder(device=device, precision="float32-high")
-        return ORBCalculator(orbff, atoms_adapter=atoms_adapter, device=device)
+        import inspect
+
+        kwargs = (
+            {"precision": "float32-high"} if "precision" in inspect.signature(builder).parameters else {}
+        )  # v1 models have no precision argument
+        orbff, atoms_adapter = builder(device=device, **kwargs)
+        calc = ORBCalculator(orbff, atoms_adapter=atoms_adapter, device=device)
+        if (
+            "omol" in name.lower() or "orbmol" in name.lower()
+        ):  # the molecular models need the total charge and the spin multiplicity
+            from moltensaltcalc.models._info_defaults import InfoDefaultsCalculator
+
+            calc = InfoDefaultsCalculator(calc, {"charge": 0, "spin": 1})
+        return calc
 
     task = params.get("model_task", "omat").lower()
     max_neigh = params.get("max_neighbors", "inf")

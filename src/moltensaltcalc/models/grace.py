@@ -40,13 +40,12 @@ def _build(params, device):
 
     if params.get("model_name"):
         name = params["model_name"]
-        try:
-            model = GRACEModels[name.replace("-", "_")]
-        except KeyError:
-            try:
-                model = GRACEModels[name.upper().replace("-", "_")]
-            except KeyError as e:
-                raise ValueError(f"Unknown GRACE model '{name}'. Known models: {list(GRACEModels.__members__)}") from e
+        # GRACEModels has an attribute per foundation model (GRACE_2L_OAM, ...); grace_fm also accepts the name itself
+        model = (
+            getattr(GRACEModels, name.upper().replace("-", "_"), None)
+            or getattr(GRACEModels, name.replace("-", "_"), None)
+            or name
+        )
         return grace_fm(model, device=device)
 
     size = params.get("model_size", "small").lower()
