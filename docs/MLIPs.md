@@ -244,7 +244,7 @@ Pre-trained universal models from the [MatGL library](https://github.com/materia
 
 | Parameter | Type | Choices | Default | Description |
 |-|-|-|-|-|
-| `model_name` | `str` | `CHGNet-PES-MatPES-PBE-2025.2.10`, `CHGNet-PES-MatPES-R2SCAN-2025.2.10`, `M3GNet-Eform-MP-2018.6.1`, `M3GNet-PES-MatPES-PBE-2025.2`, `M3GNet-PES-MatPES-R2SCAN-2025.2`, `MEGNet-BandGap-mfi-MP-2019.4.1`, `MEGNet-Eform-MP-2018.6.1`, `QET-PES-MatPES-PBE-2025.2`, `QET-PES-MatPES-R2SCAN-2025.2`, `QET-PES-MatQ0`, `SO3Net-PES-ANI-1x-Subset`, `TensorNet-PES-ANI-1x-Subset`, `TensorNet-PES-MatPES-PBE-2025.2`, `TensorNet-PES-MatPES-PBE-2025.2-m`, `TensorNet-PES-MatPES-R2SCAN-2025.2`, `TensorNet-PES-MatPES-R2SCAN-2025.2-m` | `QET-PES-MatQ0` | The name of the model to use. |
+| `model_name` | `str` | `CHGNet-PES-MatPES-PBE-2025.2.10`, `CHGNet-PES-MatPES-R2SCAN-2025.2.10`, `M3GNet-Eform-MP-2018.6.1`, `M3GNet-PES-MatPES-PBE-2025.2`, `M3GNet-PES-MatPES-R2SCAN-2025.2`, `MEGNet-BandGap-mfi-MP-2019.4.1`, `MEGNet-Eform-MP-2018.6.1`, `QET-PES-MatPES-PBE-2025.2`, `QET-PES-MatPES-R2SCAN-2025.2`, `SO3Net-PES-ANI-1x-Subset`, `TensorNet-PES-ANI-1x-Subset`, `TensorNet-PES-MatPES-PBE-2025.2`, `TensorNet-PES-MatPES-PBE-2025.2-m`, `TensorNet-PES-MatPES-R2SCAN-2025.2`, `TensorNet-PES-MatPES-R2SCAN-2025.2-m` | `QET-PES-MatPES-PBE-2025.3` | The name of the model to use. |
 
 ---
 

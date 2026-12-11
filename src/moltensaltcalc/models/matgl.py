@@ -19,7 +19,6 @@ AVAILABLE_MODELS = [
     "QET-PES-MatPES-PBE-2025.3",
     "QET-PES-MatPES-r2SCAN-2025.2",
     "QET-PES-MatPES-r2SCAN-2025.3",
-    "QET-PES-MatQ",
     "TensorNet-PES-MatPES-PBE-2025.2",
     "TensorNet-PES-MatPES-PBE-2025.2-m",
     "TensorNet-PES-MatPES-PBE-2025.3",
@@ -36,7 +35,7 @@ AVAILABLE_MODELS = [
             "type": "str",
             "choices": AVAILABLE_MODELS,
             "description": "The name of the model to use.",
-            "default": "QET-PES-MatQ",
+            "default": "QET-PES-MatPES-PBE-2025.3",
         },
     },
 )
@@ -45,7 +44,7 @@ def _build(params, device):
     from matgl import load_model
     from matgl.ext.ase import PESCalculator
 
-    model_name = params.get("model_name", "QET-PES-MatQ")
+    model_name = params.get("model_name", "QET-PES-MatPES-PBE-2025.3")
 
     pot = load_model(model_name)
     if str(device).startswith(
