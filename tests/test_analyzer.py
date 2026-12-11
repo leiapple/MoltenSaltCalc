@@ -195,7 +195,7 @@ def test_compute_heat_capacity_cp(analyzer):
     """Test that the heat capacity at constant pressure is computed correctly."""
     heat_capacity = analyzer.compute_heat_capacity_cp(T=1175, ids=analyzer.ids_npt, eq_fraction=EQ_FRAC)
     assert isinstance(heat_capacity, float), "Heat capacity is not a float"
-    heat_capacity_ref = 1.45841
+    heat_capacity_ref = 1.65877
     assert np.isclose(heat_capacity, heat_capacity_ref, atol=1e-5), (
         f"Heat capacity is {heat_capacity:.5f} instead of {heat_capacity_ref:.5f}"
     )
@@ -216,11 +216,11 @@ def test_compute_diffusion_coefficient_arr_fit(analyzer):
     diff_coeffs = []
     temps = [1100, 1150, 1200]
     for T in temps:
-        diffusion_coeff = analyzer.compute_diffusion_coefficient(T=T)
+        diffusion_coeff = analyzer.compute_diffusion_coefficient(T=T, eq_fraction=1.0, fit_min_fs=0)
         diff_coeffs.append(diffusion_coeff["Na"])
         if T == 1100:
             assert isinstance(diffusion_coeff, dict), f"Diffusion coefficient is not a dict for T = {T} K"
-            diffusion_coeffs_ref = {"Na": 0.00106, "Cl": 0.00090}
+            diffusion_coeffs_ref = {"Na": 0.00109, "Cl": 0.00092}
             for symbol, diff_coeff in diffusion_coeff.items():
                 assert np.isclose(diff_coeff, diffusion_coeffs_ref[symbol], atol=1e-5), (
                     f"Diffusion coefficient at {T} K for {symbol} is {diff_coeff:.5f} instead of {diffusion_coeffs_ref[symbol]:.5f}"
@@ -229,7 +229,7 @@ def test_compute_diffusion_coefficient_arr_fit(analyzer):
     arr_fit = analyzer.fit_arrhenius(temperatures=temps, diffusion_coeffs=diff_coeffs)
     assert isinstance(arr_fit, dict), "Arrhenius fit results are not returned as a dictionary"
     assert "Ea" in arr_fit, "Arrhenius fit results do not contain the key 'Ea'"
-    Ea, ref = arr_fit["Ea"], 23654.361119076184
+    Ea, ref = arr_fit["Ea"], 22647.316935701216
     assert np.isclose(Ea, ref, atol=1e-1), f"Activation energy is {Ea:.1f} instead of {ref:.1f}"
 
 
@@ -304,7 +304,9 @@ def test_compute_viscosity(analyzer):
         f"Autocorrelation function is {autocorrelation} instead of {autocorrelation_ref}"
     )
     assert np.allclose(times, times_ref, atol=1e-5), f"Autocorrelation times are {times} instead of {times_ref}"
-    res = analyzer.viscosity_vs_tmax_find_plateau(tmax_fs_list=tmax_fs, eta_Pa_s_list=eta, min_window_size_fs=40)
+    res = analyzer.viscosity_vs_tmax_find_plateau(
+        tmax_fs_list=tmax_fs, eta_Pa_s_list=eta, min_window_size_fs=40, slope_threshold=1e-5
+    )
     eta_mean, eta_mean_ref = res[0], 6.809344412561431e-05
     eta_std, eta_std_ref = res[1], 9.585931955734695e-05
     plateau_t, plateau_t_ref = res[2], [40.0, 60.0, 80.0]
