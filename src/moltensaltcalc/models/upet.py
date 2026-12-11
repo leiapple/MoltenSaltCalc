@@ -15,7 +15,7 @@ from moltensaltcalc.registry import register_model
         "model_size": {
             "type": "str",
             "choices": ["xs", "s", "m", "l", "xl"],
-            "description": "Size of the UPET model. Availability depends on the task selected. The following combinations are available: omat: xs, s, m, l, xl; oam: l, xl; mad: xs, s; omatpes: l; omad: xs, s, l; spice: s, l.",
+            "description": "Size of the UPET model. Availability depends on the task selected. The following combinations are available: omat: xs, s, m, l, xl; oam: l, xl; mad: xs, s; omatpes: l; omad: xs, s, l; spice: s, l. Older versions (model_version) only exist for some sizes, see upet.list_upet().",
             "default": "s",
         },
         "model_version": {

@@ -6,6 +6,11 @@ from moltensaltcalc.registry import register_model
 @register_model(
     "orbitals",
     metadata={
+        "model_name": {
+            "type": "str",
+            "description": "Name of any pretrained model of orb_models.forcefield.pretrained.ORB_PRETRAINED_MODELS (e.g. 'orb-v3-conservative-inf-omat', 'orb-d3-v2', 'orb-v1', 'orb-v3-direct-omol', 'orbmol-v2'). If given, all other parameters are ignored.",
+            "default": None,
+        },
         "model_task": {
             "type": "str",
             "choices": ["mpa", "omat"],
@@ -26,7 +31,7 @@ from moltensaltcalc.registry import register_model
         },
         "model_version": {
             "type": "str",
-            "choices": ["v2", "v3"],
+            "choices": ["v2", "v3"],  # further versions (v1, omol, orbmol) via model_name
             "description": "Version of the model.",
             "default": "v3",
         },
@@ -42,6 +47,28 @@ def _build(params, device):
     """Import and build the orbitals MLIP."""
     from orb_models.forcefield import pretrained
     from orb_models.forcefield.inference.calculator import ORBCalculator
+
+    if params.get("model_name"):
+        name = params["model_name"]
+        builder = pretrained.ORB_PRETRAINED_MODELS.get(name.replace("_", "-")) or getattr(
+            pretrained, name.replace("-", "_"), None
+        )
+        if builder is None:
+            raise ValueError(f"Unsupported ORB model '{name}'. Available: {sorted(pretrained.ORB_PRETRAINED_MODELS)}")
+        import inspect
+
+        kwargs = (
+            {"precision": "float32-high"} if "precision" in inspect.signature(builder).parameters else {}
+        )  # v1 models have no precision argument
+        orbff, atoms_adapter = builder(device=device, **kwargs)
+        calc = ORBCalculator(orbff, atoms_adapter=atoms_adapter, device=device)
+        if (
+            "omol" in name.lower() or "orbmol" in name.lower()
+        ):  # the molecular models need the total charge and the spin multiplicity
+            from moltensaltcalc.models._info_defaults import InfoDefaultsCalculator
+
+            calc = InfoDefaultsCalculator(calc, {"charge": 0, "spin": 1})
+        return calc
 
     task = params.get("model_task", "omat").lower()
     max_neigh = params.get("max_neighbors", "inf")
